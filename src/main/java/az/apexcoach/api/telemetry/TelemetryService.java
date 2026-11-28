@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import shared.error.NotFoundException;
 import shared.error.UnsupportedSimulationException;
+import shared.utils.TimeUtils;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -149,6 +150,7 @@ public class TelemetryService {
                 lap.getId(),
                 lap.getLapNumber(),
                 lap.getLapTime(),
+                TimeUtils.formatLapTime(lap.getLapTime()),
                 lap.getSector1Time(),
                 lap.getSector2Time(),
                 lap.getSector3Time(),

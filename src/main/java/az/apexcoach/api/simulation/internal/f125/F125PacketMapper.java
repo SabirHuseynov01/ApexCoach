@@ -1,5 +1,7 @@
 package az.apexcoach.api.simulation.internal.f125;
 
+import az.apexcoach.api.simulation.SimulationPayload;
+import az.apexcoach.api.simulation.SimulationType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +15,10 @@ public class F125PacketMapper {
     private final F125TyreSetMapper tyreSetMapper;
 
     public F125PacketHeader header(byte[] raw) {
-        throw new UnsupportedOperationException("F1 25 packet header parsing not implemented yet");
+        byte[] payload = SimulationPayload.requireBytes(raw, SimulationType.F1_25);
+
+        throw new UnsupportedOperationException(
+                "F1 25 packet header parsing not implemented yet (%d bytes received)".formatted(payload.length));
     }
 
     public Object map(byte[] raw) {
