@@ -6,7 +6,9 @@ import az.apexcoach.api.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import shared.error.ConflictException;
 import shared.error.NotFoundException;
+import shared.error.UnauthorizedException;
 
 import java.time.Instant;
 
@@ -21,7 +23,7 @@ public class IdentityService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email is already registered");
+            throw new ConflictException("Email is already registered");
         }
 
         UserEntity user = UserEntity.builder()
@@ -44,10 +46,10 @@ public class IdentityService {
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         UserEntity user = userRepository.findByEmail(request.email().toLowerCase())
-                .orElseThrow(() -> new NotFoundException("Invalid email or password"));
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
 
         if (!passwordHasher.matches(request.password(), user.getPasswordHash())) {
-            throw new NotFoundException("Invalid email or password");
+            throw new UnauthorizedException("Invalid email or password");
         }
 
         return new AuthResponse(
