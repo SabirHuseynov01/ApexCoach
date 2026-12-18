@@ -41,6 +41,15 @@ public class TelemetryController {
                 .body(telemetryService.upload(email, simulationType, file));
     }
 
+    @Operation(
+            summary = "List my telemetry files",
+            description = "Returns the current user's uploads, newest first, with lap count and best valid lap time."
+    )
+    @GetMapping
+    public ResponseEntity<List<TelemetryFileDTO>> getFiles(@CurrentUser String email) {
+        return ResponseEntity.ok(telemetryService.getFiles(email));
+    }
+
     @Operation(summary = "List laps of a telemetry file")
     @GetMapping("/{telemetryFileId}/laps")
     public ResponseEntity<List<LapDTO>> getLaps(
@@ -48,5 +57,20 @@ public class TelemetryController {
             @PathVariable UUID telemetryFileId
     ) {
         return ResponseEntity.ok(telemetryService.getLaps(email, telemetryFileId));
+    }
+
+    @Operation(
+            summary = "Get the telemetry trace of a lap",
+            description = "Columnar channel data ordered by session time. Long laps are evenly downsampled "
+                    + "to at most maxPoints samples (clamped to 100-5000)."
+    )
+    @GetMapping("/laps/{lapId}/trace")
+    public ResponseEntity<LapTraceDTO> getTrace(
+            @CurrentUser String email,
+            @PathVariable UUID lapId,
+            @Parameter(description = "Maximum number of samples to return (100-5000)")
+            @RequestParam(defaultValue = "2000") int maxPoints
+    ) {
+        return ResponseEntity.ok(telemetryService.getTrace(email, lapId, maxPoints));
     }
 }

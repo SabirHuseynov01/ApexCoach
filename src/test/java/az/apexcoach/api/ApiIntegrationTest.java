@@ -295,6 +295,75 @@ class ApiIntegrationTest {
         assertTrue(response.getBody().contains("\"status\":\"UP\""));
     }
 
+    @Test
+    void fileListAndLapTraceWork() {
+        String token = register(uniqueEmail());
+
+        ResponseEntity<String> empty = restClient.get().uri("/api/v1/telemetry")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve().toEntity(String.class);
+
+        assertEquals(HttpStatus.OK, empty.getStatusCode());
+        assertEquals("[]", empty.getBody());
+
+        ResponseEntity<String> upload = upload(token, "GENERIC_CSV", "sample.csv", CSV_SAMPLE);
+        assertEquals(HttpStatus.CREATED, upload.getStatusCode());
+        String telemetryFileId = extract(upload.getBody(), "\"telemetryFileId\"\\s*:\\s*\"([^\"]+)\"");
+
+        ResponseEntity<String> files = restClient.get().uri("/api/v1/telemetry")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve().toEntity(String.class);
+
+        assertEquals(HttpStatus.OK, files.getStatusCode());
+        assertTrue(files.getBody().contains(telemetryFileId));
+        assertTrue(files.getBody().contains("\"fileName\":\"sample.csv\""));
+        assertTrue(files.getBody().contains("\"lapCount\":2"));
+        assertTrue(files.getBody().contains("\"formattedBestLapTime\""));
+
+        ResponseEntity<String> laps = restClient.get()
+                .uri("/api/v1/telemetry/{id}/laps", telemetryFileId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve().toEntity(String.class);
+        String lapId = extract(laps.getBody(), "\"id\"\\s*:\\s*\"([^\"]+)\"");
+
+        ResponseEntity<String> trace = restClient.get()
+                .uri("/api/v1/telemetry/laps/{lapId}/trace", lapId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve().toEntity(String.class);
+
+        assertEquals(HttpStatus.OK, trace.getStatusCode(), "body=" + trace.getBody());
+        assertTrue(trace.getBody().contains("\"pointCount\":3"));
+        assertTrue(trace.getBody().contains("\"sourcePointCount\":3"));
+        assertTrue(trace.getBody().contains("\"distance\":[0.0,12.4,23.7]"));
+    }
+
+    @Test
+    void traceOfAnotherUsersLapReturns404() {
+        String owner = register(uniqueEmail());
+        String intruder = register(uniqueEmail());
+
+        ResponseEntity<String> upload = upload(owner, "GENERIC_CSV", "sample.csv", CSV_SAMPLE);
+        String telemetryFileId = extract(upload.getBody(), "\"telemetryFileId\"\\s*:\\s*\"([^\"]+)\"");
+        ResponseEntity<String> laps = restClient.get()
+                .uri("/api/v1/telemetry/{id}/laps", telemetryFileId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + owner)
+                .retrieve().toEntity(String.class);
+        String lapId = extract(laps.getBody(), "\"id\"\\s*:\\s*\"([^\"]+)\"");
+
+        ResponseEntity<String> response = restClient.get()
+                .uri("/api/v1/telemetry/laps/{lapId}/trace", lapId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + intruder)
+                .retrieve().toEntity(String.class);
+
+        assertProblem(response, HttpStatus.NOT_FOUND);
+
+        ResponseEntity<String> intruderFiles = restClient.get().uri("/api/v1/telemetry")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + intruder)
+                .retrieve().toEntity(String.class);
+
+        assertEquals("[]", intruderFiles.getBody());
+    }
+
     private String register(String email) {
         ResponseEntity<String> response = restClient.post().uri("/api/v1/identity/register")
                 .contentType(MediaType.APPLICATION_JSON)

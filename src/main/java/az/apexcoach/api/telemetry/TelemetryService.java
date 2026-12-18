@@ -20,14 +20,21 @@ import shared.utils.TimeUtils;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class TelemetryService {
 
+    private static final int MIN_TRACE_POINTS = 100;
+    private static final int MAX_TRACE_POINTS = 5000;
+
     private final TelemetryFileRepository telemetryFileRepository;
     private final LapRepository lapRepository;
+    private final TelemetryPointRepository telemetryPointRepository;
     private final UserLookupPort userLookupPort;
     private final SimulationTelemetryService simulationTelemetryService;
     private final CsvTelemetryParser csvTelemetryParser;
@@ -90,6 +97,91 @@ public class TelemetryService {
                 .stream()
                 .map(this::toDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TelemetryFileDTO> getFiles(String email) {
+        List<TelemetryFileEntity> files = telemetryFileRepository.findByUserEmailOrderByUploadedAtDesc(email);
+
+        if (files.isEmpty()) {
+            return List.of();
+        }
+
+        Map<UUID, LapRepository.FileLapStats> statsByFile = lapRepository
+                .summarizeByTelemetryFileIds(files.stream().map(TelemetryFileEntity::getId).toList())
+                .stream()
+                .collect(Collectors.toMap(LapRepository.FileLapStats::getTelemetryFileId, Function.identity()));
+
+        return files.stream()
+                .map(file -> toFileDto(file, statsByFile.get(file.getId())))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public LapTraceDTO getTrace(String email, UUID lapId, int maxPoints) {
+        LapEntity lap = lapRepository.findById(lapId)
+                .orElseThrow(() -> new NotFoundException("Lap not found"));
+
+        if (!lap.getTelemetryFile().getUser().getEmail().equals(email)) {
+            throw new NotFoundException("Lap not found");
+        }
+
+        List<TelemetryPointEntity> points = telemetryPointRepository.findByLapIdOrderBySessionTimeAsc(lapId);
+        int limit = Math.min(Math.max(maxPoints, MIN_TRACE_POINTS), MAX_TRACE_POINTS);
+        int[] picked = TraceDownsampler.indices(points.size(), limit);
+        int n = picked.length;
+
+        double[] distance = new double[n];
+        double[] lapTime = new double[n];
+        double[] speed = new double[n];
+        double[] rpm = new double[n];
+        int[] gear = new int[n];
+        double[] throttle = new double[n];
+        double[] brake = new double[n];
+        double[] steeringAngle = new double[n];
+        double[] lateralG = new double[n];
+        double[] longitudinalG = new double[n];
+        double[] posX = new double[n];
+        double[] posY = new double[n];
+        double[] posZ = new double[n];
+
+        for (int i = 0; i < n; i++) {
+            TelemetryPointEntity p = points.get(picked[i]);
+            distance[i] = p.getLapDistance();
+            lapTime[i] = p.getLapTime();
+            speed[i] = p.getSpeed();
+            rpm[i] = p.getRpm();
+            gear[i] = p.getGear();
+            throttle[i] = p.getThrottle();
+            brake[i] = p.getBrake();
+            steeringAngle[i] = p.getSteeringAngle();
+            lateralG[i] = p.getLateralG();
+            longitudinalG[i] = p.getLongitudinalG();
+            posX[i] = p.getPosX();
+            posY[i] = p.getPosY();
+            posZ[i] = p.getPosZ();
+        }
+
+        return new LapTraceDTO(
+                lapId, n, points.size(),
+                distance, lapTime, speed, rpm, gear, throttle, brake,
+                steeringAngle, lateralG, longitudinalG, posX, posY, posZ
+        );
+    }
+
+    private TelemetryFileDTO toFileDto(TelemetryFileEntity file, LapRepository.FileLapStats stats) {
+        Double bestLapTime = stats == null ? null : stats.getBestLapTime();
+
+        return new TelemetryFileDTO(
+                file.getId(),
+                file.getSimulationType(),
+                file.getFileName(),
+                file.getFileSizeBytes(),
+                stats == null ? 0 : (int) stats.getLapCount(),
+                bestLapTime,
+                TimeUtils.formatLapTime(bestLapTime),
+                file.getUploadedAt()
+        );
     }
 
     private NormalizedTelemetry parseUpload(SimulationType simulationType, byte[] content) {
