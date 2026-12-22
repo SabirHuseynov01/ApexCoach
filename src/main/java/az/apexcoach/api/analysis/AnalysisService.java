@@ -22,7 +22,9 @@ public class AnalysisService {
     private final TelemetryLapPort telemetryLapPort;
     private final LapAnalysisRepository lapAnalysisRepository;
     private final BrakingAnalyzer brakingAnalyzer;
+    private final BrakingZoneAnalyzer brakingZoneAnalyzer;
     private final ThrottleAnalyzer throttleAnalyzer;
+    private final CoastingAnalyzer coastingAnalyzer;
     private final SteeringAnalyzer steeringAnalyzer;
     private final ConsistencyAnalyzer consistencyAnalyzer;
     private final ObjectMapper objectMapper;
@@ -37,7 +39,9 @@ public class AnalysisService {
         List<DrivingMetric> metrics = new ArrayList<>();
 
         metrics.addAll(brakingAnalyzer.analyze(points));
+        metrics.addAll(brakingZoneAnalyzer.analyze(points));
         metrics.addAll(throttleAnalyzer.analyze(points));
+        metrics.addAll(coastingAnalyzer.analyze(points));
         metrics.addAll(steeringAnalyzer.analyze(points));
         metrics.addAll(consistencyAnalyzer.analyze(points));
         metrics.addAll(sectorAnalyzer.analyze(points));
