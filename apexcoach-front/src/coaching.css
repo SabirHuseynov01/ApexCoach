@@ -1,0 +1,177 @@
+/* Wider content area: the lap page shows charts next to the coaching panel. */
+.page.wide {
+    max-width: 1200px;
+}
+
+.lap-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.lap-side {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 92px);
+    overflow-y: auto;
+}
+
+@media (max-width: 1000px) {
+    .lap-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lap-side {
+        position: static;
+        max-height: none;
+    }
+}
+
+.coaching {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.coaching-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.coaching-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.btn-subtle {
+    background: var(--border);
+    font-size: 0.8rem;
+}
+
+.coach-notes {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--bg);
+}
+
+.coach-summary {
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.coach-notes ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.metric-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.metric-card {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 400;
+    text-align: left;
+}
+
+button.metric-card:hover:not(:disabled) {
+    filter: none;
+    background: var(--panel-hover);
+}
+
+.metric-card.active {
+    border-color: var(--accent);
+    background: var(--panel-hover);
+}
+
+.metric-card h3 {
+    margin: 8px 0 4px;
+    font-size: 0.95rem;
+}
+
+.metric-card p {
+    margin: 0 0 8px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.metric-top,
+.metric-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.metric-value {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.metric-range {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.metric-action {
+    color: var(--accent-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.sev {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.sev-warn {
+    background: #3a1d1d;
+    color: #ff8a8a;
+}
+
+.sev-info {
+    background: #1b2a3d;
+    color: #74c0fc;
+}
+
+.sev-good {
+    background: #1d3a2a;
+    color: #7ee0a4;
+}
+
+.sev-border-warn {
+    border-left-color: #ff6b6b;
+}
+
+.sev-border-info {
+    border-left-color: #4dabf7;
+}
+
+.sev-border-good {
+    border-left-color: #51cf66;
+}
