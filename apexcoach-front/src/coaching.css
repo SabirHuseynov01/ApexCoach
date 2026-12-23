@@ -3,6 +3,90 @@
     max-width: 1200px;
 }
 
+.compare-toolbar,
+.compare-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 20px 0 12px;
+}
+
+.compare-toolbar p {
+    margin: 0;
+}
+
+.compare-toolbar button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.compare-heading h2 {
+    margin: 2px 0 0;
+    font-size: 1.2rem;
+}
+
+.eyebrow {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.comparison-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+
+.comparison-card {
+    display: grid;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.comparison-card span,
+.comparison-card small {
+    color: var(--text-muted);
+}
+
+.comparison-card span {
+    font-size: 0.8rem;
+}
+
+.comparison-card strong {
+    font-family: var(--mono);
+    font-size: 1.05rem;
+}
+
+.comparison-card small {
+    font-size: 0.72rem;
+}
+
+@media (max-width: 900px) {
+    .comparison-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .compare-toolbar,
+    .compare-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .comparison-summary {
+        grid-template-columns: 1fr;
+    }
+}
+
 .lap-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;

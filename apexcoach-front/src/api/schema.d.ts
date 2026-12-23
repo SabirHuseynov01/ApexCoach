@@ -162,6 +162,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/telemetry/laps/{referenceLapId}/compare/{targetLapId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: { referenceLapId: string; targetLapId: string };
+            cookie?: never;
+        };
+        get: operations["compareLaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/me": {
         parameters: {
             query?: never;
@@ -310,6 +326,24 @@ export interface components {
             posX?: number[];
             posY?: number[];
             posZ?: number[];
+        };
+        LapComparisonDTO: {
+            referenceLapId?: string;
+            targetLapId?: string;
+            pointCount?: number;
+            distance?: number[];
+            referenceLapTime?: number[];
+            targetLapTime?: number[];
+            deltaTime?: number[];
+            referenceSpeed?: number[];
+            targetSpeed?: number[];
+            referenceThrottle?: number[];
+            targetThrottle?: number[];
+            referenceBrake?: number[];
+            targetBrake?: number[];
+            brakingDistanceDelta?: number | null;
+            minimumSpeedDelta?: number | null;
+            throttleApplicationDistanceDelta?: number | null;
         };
     };
     responses: never;
@@ -532,6 +566,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["LapTraceDTO"];
+                };
+            };
+        };
+    };
+    compareLaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                referenceLapId: string;
+                targetLapId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LapComparisonDTO"];
                 };
             };
         };

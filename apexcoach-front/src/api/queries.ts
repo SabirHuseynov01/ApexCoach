@@ -51,6 +51,25 @@ export const traceQuery = (lapId: string, maxPoints: number = DEFAULT_TRACE_POIN
         },
     });
 
+export const lapComparisonQuery = (referenceLapId: string, targetLapId: string) =>
+    queryOptions({
+        queryKey: ["lap-comparison", referenceLapId, targetLapId],
+        enabled: Boolean(referenceLapId && targetLapId && referenceLapId !== targetLapId),
+        staleTime: 5 * 60 * 1000,
+        queryFn: async () => {
+            const { data, error } = await api.GET(
+                "/api/v1/telemetry/laps/{referenceLapId}/compare/{targetLapId}",
+                { params: { path: { referenceLapId, targetLapId } } },
+            );
+
+            if (!data) {
+                throw new Error(getErrorMessage(error, "Could not compare these laps."));
+            }
+
+            return data;
+        },
+    });
+
 export const analysisQuery = (lapId: string) =>
     queryOptions({
         queryKey: ["analysis", lapId],

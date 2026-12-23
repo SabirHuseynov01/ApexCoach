@@ -22,6 +22,7 @@ import java.util.UUID;
 public class TelemetryController {
 
     private final TelemetryService telemetryService;
+    private final LapComparisonService lapComparisonService;
 
     @Operation(
             summary = "Upload a telemetry file",
@@ -72,5 +73,20 @@ public class TelemetryController {
             @RequestParam(defaultValue = "2000") int maxPoints
     ) {
         return ResponseEntity.ok(telemetryService.getTrace(email, lapId, maxPoints));
+    }
+
+    @Operation(
+            summary = "Compare two laps",
+            description = "Aligns the target lap to the reference lap by distance and returns delta time and driving-channel differences."
+    )
+    @GetMapping("/laps/{referenceLapId}/compare/{targetLapId}")
+    public ResponseEntity<LapComparisonDTO> compareLaps(
+            @CurrentUser String email,
+            @PathVariable UUID referenceLapId,
+            @PathVariable UUID targetLapId
+    ) {
+        return ResponseEntity.ok(
+                lapComparisonService.compare(email, referenceLapId, targetLapId)
+        );
     }
 }
