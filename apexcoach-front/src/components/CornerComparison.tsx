@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
     cornerComparisonQuery,
+    type Row,
 } from "../api/corners";
 
 import type {
@@ -52,6 +53,7 @@ function Metric({
         );
 
         if (n === 0) {
+
             label = `0 ${unit}`;
 
         } else if (speed) {
@@ -72,6 +74,7 @@ function Metric({
 
     return (
         <td>
+
             <strong>
                 {label}
             </strong>
@@ -79,9 +82,100 @@ function Metric({
             <small>
                 {format(a)} → {format(b)} {unit}
             </small>
+
         </td>
     );
 }
+
+function zoneRange({
+                       reference: a,
+                       target: b,
+                       timing,
+                   }: Row): DistanceRange {
+
+    if (timing) {
+
+        return {
+            start: timing.startDistance,
+            end: timing.endDistance,
+        };
+    }
+
+    const turn =
+        b?.corner ?? a!.corner;
+
+    return {
+
+        start: Math.min(
+            turn.entryDistance,
+
+            a?.corner.entryDistance
+            ?? Infinity,
+
+            a?.brakeAt
+            ?? Infinity,
+
+            b?.brakeAt
+            ?? Infinity,
+        ),
+
+        end: Math.max(
+            turn.exitDistance,
+
+            a?.corner.exitDistance
+            ?? -Infinity,
+
+            a?.throttleAt
+            ?? -Infinity,
+
+            b?.throttleAt
+            ?? -Infinity,
+        ),
+    };
+}
+
+function TimeDelta({
+                       seconds,
+                   }: {
+    seconds?: number;
+}) {
+
+    if (seconds == null) {
+
+        return (
+            <strong>—</strong>
+        );
+    }
+
+    const ms = Math.round(
+        Math.abs(seconds) * 1000
+    );
+
+    if (!ms) {
+
+        return (
+            <strong>0.000 s</strong>
+        );
+    }
+
+    const lost = seconds > 0;
+
+    return (
+        <strong
+            className={
+                lost
+                    ? "time-lost"
+                    : "time-gained"
+            }
+        >
+            {lost ? "+" : "−"}
+            {(ms / 1000).toFixed(3)} s
+        </strong>
+    );
+}
+
+const label = (n?: number) =>
+    n == null ? "—" : `T${n}`;
 
 export default function CornerComparison({
                                              refId,
@@ -98,6 +192,7 @@ export default function CornerComparison({
     );
 
     if (query.isLoading) {
+
         return (
             <p className="muted">
                 Matching corners…
@@ -106,8 +201,10 @@ export default function CornerComparison({
     }
 
     if (query.error) {
+
         return (
             <p role="alert">
+
                 {query.error.message}
 
                 {" "}
@@ -118,6 +215,7 @@ export default function CornerComparison({
                 >
                     Retry
                 </button>
+
             </p>
         );
     }
@@ -125,12 +223,33 @@ export default function CornerComparison({
     const rows = query.data ?? [];
 
     if (!rows.length) {
+
         return (
             <p className="muted">
                 No corners detected in either lap.
             </p>
         );
     }
+
+    const timed = rows.flatMap(
+        r => r.timing && r.target
+            ? [
+                {
+                    n: r.target.corner.number,
+                    loss: r.timing.lossSeconds,
+                },
+            ]
+            : []
+    );
+
+    const net = timed.reduce(
+        (sum, r) => sum + r.loss,
+        0,
+    );
+
+    const worst = timed
+        .filter(r => r.loss >= 0.0005)
+        .sort((a, b) => b.loss - a.loss)[0];
 
     return (
         <section className="chart-card corner-compare">
@@ -139,10 +258,61 @@ export default function CornerComparison({
                 Corner comparison
             </h2>
 
+            <div className="zone-summary">
+
+                <div>
+
+                    <small>
+                        Timed zones
+                    </small>
+
+                    <strong>
+                        {timed.length} / {rows.length}
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <small>
+                        Net in zones
+                    </small>
+
+                    <TimeDelta
+                        seconds={
+                            timed.length
+                                ? net
+                                : undefined
+                        }
+                    />
+
+                </div>
+
+                <div>
+
+                    <small>
+                        Largest loss
+                    </small>
+
+                    {worst && (
+                        <span>
+                            T{worst.n} ·{" "}
+                        </span>
+                    )}
+
+                    <TimeDelta
+                        seconds={worst?.loss}
+                    />
+
+                </div>
+
+            </div>
+
             <p className="muted">
-                Reference → target. Select a turn
-                to highlight it on the charts.
-                A dash means the measurement is unavailable.
+                Reference → target. + lost, − gained.
+                Select a turn to highlight its range.
+                Only timed zones count toward the net.
+                A dash means unavailable.
             </p>
 
             <div className="corner-scroll">
@@ -151,66 +321,36 @@ export default function CornerComparison({
 
                     <thead>
                     <tr>
+
                         <th>Turn</th>
+
+                        <th>Time Δ</th>
 
                         <th>Brake ≥10%</th>
 
                         <th>Min speed</th>
 
                         <th>Throttle ≥80%</th>
+
                     </tr>
                     </thead>
 
                     <tbody>
 
-                    {rows.map(({
-                                   reference: a,
-                                   target: b,
-                                   brakeDelta,
-                                   minimumSpeedDelta,
-                                   throttleDelta,
-                               }) => {
+                    {rows.map(row => {
 
-                        const turn =
-                            b?.corner ?? a!.corner;
+                        const {
+                            reference: a,
+                            target: b,
+                            timing,
+                        } = row;
 
-                        const range = {
-
-                            start: Math.min(
-                                turn.entryDistance,
-
-                                a?.brakeAt
-                                ?? Infinity,
-
-                                b?.brakeAt
-                                ?? Infinity,
-
-                                a?.corner.entryDistance
-                                ?? Infinity,
-                            ),
-
-                            end: Math.max(
-                                turn.exitDistance,
-
-                                a?.throttleAt
-                                ?? -Infinity,
-
-                                b?.throttleAt
-                                ?? -Infinity,
-
-                                a?.corner.exitDistance
-                                ?? -Infinity,
-                            ),
-                        };
+                        const range =
+                            zoneRange(row);
 
                         const active =
                             selected?.start === range.start
                             && selected.end === range.end;
-
-                        const label = (n?: number) =>
-                            n == null
-                                ? "—"
-                                : `T${n}`;
 
                         const pair =
                             `${label(a?.corner.number)} → ${
@@ -247,29 +387,59 @@ export default function CornerComparison({
 
                                     <small>
                                         {a && b
-                                            ? turn.direction
+                                            ? b.corner.direction
                                             : "Unmatched"}
                                     </small>
 
                                 </th>
 
+                                <td>
+
+                                    <TimeDelta
+                                        seconds={
+                                            timing?.lossSeconds
+                                        }
+                                    />
+
+                                    {timing && (
+                                        <>
+
+                                            <small>
+                                                {timing.referenceSeconds.toFixed(3)}
+                                                {" → "}
+                                                {timing.targetSeconds.toFixed(3)}
+                                                {" s"}
+                                            </small>
+
+                                            <small>
+                                                {range.start.toFixed(1)}
+                                                –
+                                                {range.end.toFixed(1)}
+                                                {" m"}
+                                            </small>
+
+                                        </>
+                                    )}
+
+                                </td>
+
                                 <Metric
                                     a={a?.brakeAt}
                                     b={b?.brakeAt}
-                                    delta={brakeDelta}
+                                    delta={row.brakeDelta}
                                 />
 
                                 <Metric
                                     a={a?.corner.minimumSpeed}
                                     b={b?.corner.minimumSpeed}
-                                    delta={minimumSpeedDelta}
+                                    delta={row.minimumSpeedDelta}
                                     speed
                                 />
 
                                 <Metric
                                     a={a?.throttleAt}
                                     b={b?.throttleAt}
-                                    delta={throttleDelta}
+                                    delta={row.throttleDelta}
                                 />
 
                             </tr>

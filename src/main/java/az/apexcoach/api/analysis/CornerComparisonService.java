@@ -2,6 +2,7 @@ package az.apexcoach.api.analysis;
 
 import az.apexcoach.api.analysis.CornerComparisonDTO.CornerReading;
 import az.apexcoach.api.analysis.internal.CornerDetector;
+import az.apexcoach.api.analysis.internal.TimeLossAnalyzer;
 import az.apexcoach.api.telemetry.TelemetryLapPort;
 import az.apexcoach.api.telemetry.TelemetryPointSnapshot;
 import lombok.RequiredArgsConstructor;
@@ -54,14 +55,25 @@ public class CornerComparisonService {
         if (!file.equals(
                 laps.requireOwnedLap(targetId, email)
         )) {
+
             throw new ConflictException(
                     "Choose two laps from the same session"
             );
         }
 
-        return align(
-                readings(laps.getPoints(referenceId)),
-                readings(laps.getPoints(targetId))
+        var ref = laps.getPoints(referenceId);
+
+        var target = laps.getPoints(targetId);
+
+        var rows = align(
+                readings(ref),
+                readings(target)
+        );
+
+        return TimeLossAnalyzer.measure(
+                rows,
+                ref,
+                target
         );
     }
 
@@ -71,7 +83,8 @@ public class CornerComparisonService {
 
         var turns = detector.detect(p);
 
-        List<CornerReading> result = new ArrayList<>();
+        List<CornerReading> result =
+                new ArrayList<>();
 
         int pivot = 0;
 
@@ -128,6 +141,7 @@ public class CornerComparisonService {
                         a.brake() < BRAKE
                                 && b.brake() >= BRAKE
                 ) {
+
                     brake = b.lapDistance();
 
                     break;
@@ -155,6 +169,7 @@ public class CornerComparisonService {
                         a.throttle() < THROTTLE
                                 && b.throttle() >= THROTTLE
                 ) {
+
                     throttle = b.lapDistance();
 
                     break;
@@ -235,7 +250,9 @@ public class CornerComparisonService {
                                 delta(
                                         a.throttleAt(),
                                         b.throttleAt()
-                                )
+                                ),
+
+                                null
                         )
                 );
 
@@ -258,6 +275,7 @@ public class CornerComparisonService {
                                 null,
                                 null,
                                 null,
+                                null,
                                 null
                         )
                 );
@@ -270,6 +288,7 @@ public class CornerComparisonService {
                         new CornerComparisonDTO(
                                 null,
                                 b,
+                                null,
                                 null,
                                 null,
                                 null

@@ -1,27 +1,59 @@
 package az.apexcoach.api.telemetry;
 
 public record TelemetryPointSnapshot(
+
         double lapDistance,
+
         double speed,
+
         double throttle,
+
         double brake,
+
         double steeringAngle,
+
         double posX,
-        double posZ
+
+        double posZ,
+
+        double lapTime
+
 ) {
+
     public TelemetryPointSnapshot(
-            double lapDistance,
+            double distance,
             double speed,
             double throttle,
             double brake,
-            double steeringAngle
+            double steering,
+            double x,
+            double z
     ) {
         this(
-                lapDistance,
+                distance,
                 speed,
                 throttle,
                 brake,
-                steeringAngle,
+                steering,
+                x,
+                z,
+                Double.NaN
+        );
+    }
+
+    public TelemetryPointSnapshot(
+            double distance,
+            double speed,
+            double throttle,
+            double brake,
+            double steering
+    ) {
+        this(
+                distance,
+                speed,
+                throttle,
+                brake,
+                steering,
                 0,
                 0
         );

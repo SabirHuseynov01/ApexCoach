@@ -36,3 +36,35 @@
 .corner-compare .picked {
     background: #142b4080;
 }
+
+.zone-summary {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(140px, 1fr)
+        );
+
+    gap: 12px;
+
+    padding: 12px 14px;
+
+    border-radius: 8px;
+
+    background: var(--bg);
+
+    font-variant-numeric: tabular-nums;
+}
+
+.zone-summary small {
+    margin: 0 0 6px;
+}
+
+.corner-compare .time-lost {
+    color: #ff8787;
+}
+
+.corner-compare .time-gained {
+    color: #63e6be;
+}

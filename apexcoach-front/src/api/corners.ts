@@ -23,7 +23,16 @@ type Reading = {
     throttleAt: number | null;
 };
 
-type Row = {
+type ZoneTiming = {
+    startDistance: number;
+    endDistance: number;
+    referenceSeconds: number;
+    targetSeconds: number;
+    lossSeconds: number;
+};
+
+export type Row = {
+    timing?: ZoneTiming | null;
     reference: Reading | null;
     target: Reading | null;
     brakeDelta: number | null;
@@ -36,11 +45,14 @@ function isCorner(
 ): c is Corner {
 
     return c != null
+
         && Number.isInteger(c.number)
+
         && (
             c.direction === "LEFT"
             || c.direction === "RIGHT"
         )
+
         && [
             c.entryDistance,
             c.apexDistance,
@@ -52,7 +64,9 @@ function isCorner(
 const measurement = (x: unknown) =>
     x === null || Number.isFinite(x);
 
-function validReading(r: Reading | null) {
+function validReading(
+    r: Reading | null,
+) {
 
     return r === null
         || (
@@ -61,6 +75,28 @@ function validReading(r: Reading | null) {
             && measurement(r.brakeAt)
             && measurement(r.throttleAt)
         );
+}
+
+function validTiming(
+    t: ZoneTiming | null | undefined,
+) {
+
+    return t == null || (
+
+        [
+            t.startDistance,
+            t.endDistance,
+            t.referenceSeconds,
+            t.targetSeconds,
+            t.lossSeconds,
+        ].every(Number.isFinite)
+
+        && t.endDistance > t.startDistance
+
+        && t.referenceSeconds > 0
+
+        && t.targetSeconds > 0
+    );
 }
 
 function isRow(
@@ -72,6 +108,16 @@ function isRow(
         && (
             r.reference != null
             || r.target != null
+        )
+
+        && validTiming(r.timing)
+
+        && (
+            r.timing == null
+            || (
+                r.reference != null
+                && r.target != null
+            )
         )
 
         && validReading(r.reference)

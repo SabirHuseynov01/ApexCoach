@@ -19,7 +19,10 @@ public class TelemetryLapPortAdapter implements TelemetryLapPort {
 
     @Override
     @Transactional(readOnly = true)
-    public UUID requireOwnedLap(UUID lapId, String email) {
+    public UUID requireOwnedLap(
+            UUID lapId,
+            String email
+    ) {
 
         var lap = lapRepository.findById(lapId)
                 .orElseThrow(
@@ -37,7 +40,9 @@ public class TelemetryLapPortAdapter implements TelemetryLapPort {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TelemetryPointSnapshot> getPoints(UUID lapId) {
+    public List<TelemetryPointSnapshot> getPoints(
+            UUID lapId
+    ) {
 
         return telemetryPointRepository
                 .findByLapIdOrderBySessionTimeAsc(lapId)
@@ -49,7 +54,8 @@ public class TelemetryLapPortAdapter implements TelemetryLapPort {
                         p.getBrake(),
                         p.getSteeringAngle(),
                         p.getPosX(),
-                        p.getPosZ()
+                        p.getPosZ(),
+                        p.getLapTime()
                 ))
                 .toList();
     }
