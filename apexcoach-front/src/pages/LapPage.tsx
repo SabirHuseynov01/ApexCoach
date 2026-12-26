@@ -34,7 +34,7 @@ type Panel = {
     yMin?: number;
 };
 
-function offset(value?: number) {
+function offset(value?: number | null) {
 
     if (value == null) {
         return "No data";
@@ -50,7 +50,7 @@ function offset(value?: number) {
 }
 
 function signed(
-    value: number | undefined,
+    value: number | null | undefined,
     digits: number,
     unit: string,
 ) {
