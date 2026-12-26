@@ -1,0 +1,81 @@
+.track {
+    margin-bottom: 20px;
+}
+
+.track header,
+.track-key,
+.track-key span {
+    display: flex;
+    align-items: center;
+}
+
+.track header {
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.track header h2 {
+    margin: 0;
+}
+
+.track svg {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    cursor: crosshair;
+    border-radius: 10px;
+
+    background:
+            radial-gradient(
+                    #293040 1px,
+                    transparent 1px
+            )
+            0 0 / 16px 16px
+            #10141d;
+}
+
+.track-key {
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 14px 0;
+}
+
+.track-key span,
+.track dt {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.track-key i {
+    width: 14px;
+    height: 4px;
+    margin-right: 6px;
+    border-radius: 3px;
+}
+
+.track input[type="range"] {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    accent-color: #4dabf7;
+    cursor: pointer;
+}
+
+.track dl {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(115px, 1fr)
+        );
+
+    gap: 12px;
+    margin: 14px 0 0;
+}
+
+.track dd {
+    margin: 4px 0 0;
+    font: 600 1rem var(--mono);
+}

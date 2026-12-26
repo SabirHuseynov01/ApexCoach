@@ -79,7 +79,8 @@ public class TelemetryService {
                 simulationType,
                 telemetryFile.getFileName(),
                 lapEntities.size(),
-                telemetryFile.getUploadedAt()
+                telemetryFile.getUploadedAt(),
+                normalized.quality()
         );
     }
 

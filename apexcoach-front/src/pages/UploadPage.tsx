@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent 
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { uploadTelemetry } from "../api/upload";
+import sampleUrl from "../../../samples/sample-telemetry.csv?url";
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
@@ -97,6 +98,7 @@ export default function UploadPage() {
 
     if (mutation.isSuccess) {
         const result = mutation.data;
+        const quality = result.quality;
 
         return (
             <div className="card narrow">
@@ -106,7 +108,32 @@ export default function UploadPage() {
                     <li><span className="label">File</span><span className="value">{result.fileName}</span></li>
                     <li><span className="label">Laps found</span><span className="value">{result.lapCount}</span></li>
                     <li><span className="label">Source</span><span className="value">{result.simulationType}</span></li>
+                    {quality && (
+                        <>
+                            <li>Invalid laps <strong>{quality.invalidLapCount}</strong></li>
+                            <li>Repeated distances merged <strong>{quality.duplicateDistances}</strong></li>
+                            <li>Average sampling rate <strong>{quality.sampleRateHz || "<1"} Hz</strong></li>
+                            <li>Track coordinates <strong>{quality.hasPosition ? "Available" : "Unavailable"}</strong></li>
+                            <li>Lateral and longitudinal G <strong>{quality.hasGForce ? "Available" : "Incomplete"}</strong></li>
+                        </>
+                    )}
                 </ul>
+
+                {quality && (
+                    <p className="muted">
+                        {quality.hasLapValidity ? "CSV validity flags and start checks applied." : "Lap starts checked. No validity flags supplied."}
+                        {" "}Finish crossing is unverified.
+                    </p>
+                )}
+                {quality && quality.missingFieldCount > 0 && (
+                    <p role="status">
+                        {quality.missingFieldCount} missing optional values were filled with zero.
+                        {" "}Affected channels: {quality.incompleteChannels.join(", ")}.
+                    </p>
+                )}
+                {result.telemetryFileId && (
+                    <Link to={`/sessions/${result.telemetryFileId}`}>View laps →</Link>
+                )}
 
                 <div className="actions">
                     <button type="button" onClick={resetForm}>Upload another</button>
@@ -121,7 +148,9 @@ export default function UploadPage() {
     return (
         <>
             <h1>Upload telemetry</h1>
-            <p className="muted">Upload a CSV file and ApexCoach will split it into laps.</p>
+            <p className="muted">
+                Upload a session or <a href={sampleUrl} download="sample-telemetry.csv">download a six-lap sample</a>.
+            </p>
 
             <div className="card narrow">
                 <label>
@@ -134,6 +163,20 @@ export default function UploadPage() {
                         ))}
                     </select>
                 </label>
+
+                <details>
+                    <summary>CSV format and units</summary>
+                    <p>Use UTF-8, commas and decimal points. Include these columns in any order:</p>
+                    <code>time, lap, lapTime, distance, speed, throttle, brake</code>
+                    <p>Use seconds for both clocks, metres for distance and km/h for speed.
+                        For other speeds, use speedMps or speedMph instead of speed.</p>
+                    <p>Pedals use 0–1. Values above 1 switch the entire column to percent.
+                        Use throttlePct, brakePct or clutchPct to specify percent explicitly.</p>
+                    <p>Start laps at 1 or higher. Reset lapTime and distance on each new lap.
+                        Keep session time increasing. The last row at a repeated distance wins.</p>
+                    <p>Optional channels include valid (true/false), steering in degrees,
+                        rpm, gear, clutch, latG, longG and x/y/z coordinates in metres.</p>
+                </details>
 
                 <div
                     className={`dropzone${dragActive ? " active" : ""}`}

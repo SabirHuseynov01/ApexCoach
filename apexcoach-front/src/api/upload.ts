@@ -2,7 +2,19 @@ import { API_URL, getAccessToken, notifyUnauthorized } from "./client";
 import { getErrorMessage } from "./errors";
 import type { components } from "./schema";
 
-export type TelemetryUploadResult = components["schemas"]["TelemetryUploadResponse"];
+// The multipart upload uses fetch directly. Keep older servers compatible.
+export type TelemetryUploadResult = components["schemas"]["TelemetryUploadResponse"] & {
+    quality?: {
+        hasPosition: boolean;
+        hasGForce: boolean;
+        hasLapValidity: boolean;
+        sampleRateHz: number;
+        missingFieldCount: number;
+        incompleteChannels: string[];
+        duplicateDistances: number;
+        invalidLapCount: number;
+    };
+};
 
 export async function uploadTelemetry(
     file: File,

@@ -1,36 +1,87 @@
-import { useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import {
+    useMemo,
+    useState,
+} from "react";
+
+import {
+    Link,
+    useParams,
+    useSearchParams,
+} from "react-router-dom";
+
 import { useQuery } from "@tanstack/react-query";
-import { lapComparisonQuery, lapsQuery, traceQuery } from "../api/queries";
+
+import {
+    lapComparisonQuery,
+    lapsQuery,
+    traceQuery,
+} from "../api/queries";
+
 import CoachingPanel from "../components/CoachingPanel";
+
+import TrackMap from "../components/TrackMap";
+
+import CornerComparison from "../components/CornerComparison";
+
 import TraceChart, {
     type ChartSeries,
     type DistanceRange,
 } from "../components/TraceChart";
 
-const SYNC_KEY = "lap-trace";
-
-interface Panel {
+type Panel = {
     title: string;
     series: ChartSeries[];
     yMin?: number;
+};
+
+function offset(value?: number) {
+
+    if (value == null) {
+        return "No data";
+    }
+
+    if (value === 0) {
+        return "Same point";
+    }
+
+    return `${Math.abs(value).toFixed(1)} m ${
+        value < 0 ? "earlier" : "later"
+    }`;
+}
+
+function signed(
+    value: number | undefined,
+    digits: number,
+    unit: string,
+) {
+
+    if (value == null) {
+        return "—";
+    }
+
+    return `${value > 0 ? "+" : ""}${
+        value.toFixed(digits)
+    } ${unit}`;
 }
 
 export default function LapPage() {
-    const { fileId = "", lapId = "" } = useParams<{
-        fileId: string;
-        lapId: string;
-    }>();
-    const [searchParams] = useSearchParams();
-    const referenceLapId = searchParams.get("compare") ?? "";
 
-    // The key resets the highlighted zone when the user opens another lap.
+    const {
+        fileId = "",
+        lapId = "",
+    } = useParams();
+
+    const [params] = useSearchParams();
+
+    const refId =
+        params.get("compare") ?? "";
+
     return (
         <LapView
-            key={`${lapId}:${referenceLapId}`}
+            key={`${lapId}:${refId}`}
             fileId={fileId}
             lapId={lapId}
-            referenceLapId={referenceLapId}
+            refId={refId}
         />
     );
 }
@@ -38,305 +89,508 @@ export default function LapPage() {
 function LapView({
                      fileId,
                      lapId,
-                     referenceLapId,
+                     refId,
                  }: {
     fileId: string;
     lapId: string;
-    referenceLapId: string;
+    refId: string;
 }) {
-    const [highlight, setHighlight] = useState<DistanceRange | null>(null);
 
-    const laps = useQuery(lapsQuery(fileId));
-    const trace = useQuery(traceQuery(lapId));
-    const comparisonQuery = useQuery(lapComparisonQuery(referenceLapId, lapId));
+    const [highlight, setHighlight] =
+        useState<DistanceRange | null>(null);
 
-    const lap = laps.data?.find((item) => item.id === lapId);
-    const referenceLap = laps.data?.find((item) => item.id === referenceLapId);
-    const data = trace.data;
-    const comparison = comparisonQuery.data;
+    const [cursor, setCursor] =
+        useState<number | null>(null);
 
-    const distance = useMemo(
-        () => comparison?.distance ?? data?.distance ?? [],
-        [comparison, data],
+    const laps = useQuery(
+        lapsQuery(fileId)
     );
 
+    const trace = useQuery(
+        traceQuery(lapId)
+    );
+
+    const compare = useQuery(
+        lapComparisonQuery(
+            refId,
+            lapId,
+        )
+    );
+
+    const lap = laps.data?.find(
+        item => item.id === lapId
+    );
+
+    const ref = laps.data?.find(
+        item => item.id === refId
+    );
+
+    const t = trace.data;
+
+    const c = compare.data;
+
+    const distance =
+        c?.distance ?? t?.distance ?? [];
+
+    const marker = cursor == null
+        ? highlight
+        : {
+            start: cursor,
+            end: cursor,
+        };
+
     const panels = useMemo<Panel[]>(() => {
-        if (comparison) {
+
+        if (c) {
             return [
+
                 {
                     title: "Speed overlay",
+
                     series: [
                         {
-                            label: `Lap ${referenceLap?.lapNumber ?? "Reference"}`,
+                            label:
+                                `Lap ${
+                                    ref?.lapNumber ?? "Reference"
+                                }`,
+
                             color: "#4dabf7",
-                            values: comparison.referenceSpeed ?? [],
+
+                            values:
+                                c.referenceSpeed ?? [],
                         },
+
                         {
-                            label: `Lap ${lap?.lapNumber ?? "Target"}`,
+                            label:
+                                `Lap ${
+                                    lap?.lapNumber ?? "Target"
+                                }`,
+
                             color: "#ff6b6b",
-                            values: comparison.targetSpeed ?? [],
+
+                            values:
+                                c.targetSpeed ?? [],
                         },
                     ],
                 },
+
                 {
                     title: "Throttle and brake overlay",
+
                     yMin: 0,
+
                     series: [
                         {
                             label: "Reference throttle",
+
                             color: "#51cf66",
-                            values: comparison.referenceThrottle ?? [],
+
+                            values:
+                                c.referenceThrottle ?? [],
                         },
+
                         {
                             label: "Target throttle",
+
                             color: "#b2f2bb",
-                            values: comparison.targetThrottle ?? [],
+
+                            values:
+                                c.targetThrottle ?? [],
                         },
+
                         {
                             label: "Reference brake",
+
                             color: "#ff6b6b",
-                            values: comparison.referenceBrake ?? [],
+
+                            values:
+                                c.referenceBrake ?? [],
                         },
+
                         {
                             label: "Target brake",
+
                             color: "#ffa8a8",
-                            values: comparison.targetBrake ?? [],
+
+                            values:
+                                c.targetBrake ?? [],
                         },
                     ],
                 },
+
                 {
                     title: "Delta time (target − reference)",
+
                     series: [
                         {
                             label: "Delta (s)",
+
                             color: "#ffd43b",
-                            values: comparison.deltaTime ?? [],
+
+                            values:
+                                c.deltaTime ?? [],
                         },
                     ],
                 },
             ];
         }
 
-        if (!data) {
+        if (!t) {
             return [];
         }
 
         return [
+
             {
                 title: "Speed",
+
                 series: [
                     {
                         label: "Speed",
+
                         color: "#4dabf7",
-                        values: data.speed ?? [],
+
+                        values: t.speed ?? [],
                     },
                 ],
             },
+
             {
                 title: "Throttle and brake",
+
                 yMin: 0,
+
                 series: [
                     {
                         label: "Throttle",
+
                         color: "#51cf66",
-                        values: data.throttle ?? [],
+
+                        values: t.throttle ?? [],
                     },
+
                     {
                         label: "Brake",
+
                         color: "#ff6b6b",
-                        values: data.brake ?? [],
+
+                        values: t.brake ?? [],
                     },
                 ],
             },
+
             {
                 title: "Steering angle",
+
                 series: [
                     {
                         label: "Steering",
+
                         color: "#ffd43b",
-                        values: data.steeringAngle ?? [],
+
+                        values:
+                            t.steeringAngle ?? [],
                     },
                 ],
             },
+
             {
                 title: "Gear",
+
                 yMin: 0,
+
                 series: [
                     {
                         label: "Gear",
+
                         color: "#b388ff",
-                        values: data.gear ?? [],
+
+                        values: t.gear ?? [],
+
                         stepped: true,
                     },
                 ],
             },
         ];
-    }, [comparison, data, lap?.lapNumber, referenceLap?.lapNumber]);
+
+    }, [
+        c,
+        t,
+        ref?.lapNumber,
+        lap?.lapNumber,
+    ]);
 
     return (
         <>
-            <Link to={`/sessions/${fileId}`} className="back-link">
+
+            <Link
+                to={`/sessions/${fileId}`}
+                className="back-link"
+            >
                 ← Back to laps
             </Link>
 
-            <h1>{lap ? `Lap ${lap.lapNumber}` : "Lap"}</h1>
+            <h1>
+                Lap {lap?.lapNumber}
+            </h1>
 
             {lap && (
                 <div className="meta muted">
+
                     <span>
-                        {lap.lapTime != null ? lap.formattedLapTime : "No lap time"}
+                        {lap.lapTime != null
+                            ? lap.formattedLapTime
+                            : "No lap time"}
                     </span>
-                    {lap.valid
-                        ? <span className="badge">Valid</span>
-                        : <span className="badge invalid">Invalid</span>}
-                    {data && (
+
+                    <span
+                        className={
+                            lap.valid
+                                ? "badge"
+                                : "badge invalid"
+                        }
+                    >
+                        {lap.valid
+                            ? "Valid"
+                            : "Invalid"}
+                    </span>
+
+                    {t && (
                         <span>
-                            Showing {data.pointCount} of {data.sourcePointCount} samples
+                            Showing {t.pointCount} of{" "}
+                            {t.sourcePointCount} samples
                         </span>
                     )}
+
                 </div>
             )}
 
-            {referenceLapId && (
+            {refId && (
                 <div className="compare-heading">
+
                     <div>
-                        <p className="eyebrow">Lap comparison</p>
+
+                        <p className="eyebrow">
+                            Lap comparison
+                        </p>
+
                         <h2>
-                            Lap {referenceLap?.lapNumber ?? "Reference"}{" "}
-                            <span className="muted">vs</span>{" "}
+                            Lap {ref?.lapNumber ?? "Reference"}
+                            {" "}vs{" "}
                             Lap {lap?.lapNumber ?? "Target"}
                         </h2>
+
                     </div>
-                    <Link to={`/sessions/${fileId}`}>Choose different laps</Link>
+
+                    <Link to={`/sessions/${fileId}`}>
+                        Choose different laps
+                    </Link>
+
                 </div>
             )}
 
-            {comparisonQuery.isPending && referenceLapId && (
-                <p className="muted">Aligning laps by distance...</p>
-            )}
-
-            {comparisonQuery.error && (
-                <p className="error" role="alert">
-                    {comparisonQuery.error.message}
+            {compare.isFetching && (
+                <p className="muted">
+                    Aligning laps by distance...
                 </p>
             )}
 
-            {comparison && (
-                <div className="comparison-summary" aria-label="Lap comparison summary">
-                    <article className="comparison-card">
-                        <span>Braking point</span>
-                        <strong>
-                            {comparison.brakingDistanceDelta == null
-                                ? "No braking data"
-                                : `${Math.abs(comparison.brakingDistanceDelta).toFixed(0)} m ${
-                                    comparison.brakingDistanceDelta < 0 ? "earlier" : "later"
-                                }`}
-                        </strong>
-                        <small>Target relative to reference</small>
-                    </article>
+            {compare.error && (
+                <p
+                    role="alert"
+                    className="error"
+                >
+                    {compare.error.message}
+                </p>
+            )}
 
-                    <article className="comparison-card">
-                        <span>Minimum speed</span>
-                        <strong>
-                            {comparison.minimumSpeedDelta == null
-                                ? "No speed data"
-                                : `${comparison.minimumSpeedDelta > 0 ? "+" : ""}${
-                                    comparison.minimumSpeedDelta.toFixed(1)
-                                } km/h`}
-                        </strong>
-                        <small>Target minimum minus reference minimum</small>
-                    </article>
+            {c && (
+                <div
+                    className="comparison-summary"
+                    aria-label="Lap comparison summary"
+                >
 
-                    <article className="comparison-card">
-                        <span>Throttle pickup</span>
-                        <strong>
-                            {comparison.throttleApplicationDistanceDelta == null
-                                ? "No throttle data"
-                                : `${Math.abs(
-                                    comparison.throttleApplicationDistanceDelta,
-                                ).toFixed(0)} m ${
-                                    comparison.throttleApplicationDistanceDelta < 0
-                                        ? "earlier"
-                                        : "later"
-                                }`}
-                        </strong>
-                        <small>Target relative to reference</small>
-                    </article>
+                    {[
+                        [
+                            "Braking point",
 
-                    <article className="comparison-card">
-                        <span>Finish delta</span>
-                        <strong>
-                            {comparison.deltaTime?.length
-                                ? `${
-                                    comparison.deltaTime.at(-1)! > 0 ? "+" : ""
-                                }${comparison.deltaTime.at(-1)!.toFixed(3)} s`
-                                : "—"}
-                        </strong>
-                        <small>Target minus reference</small>
-                    </article>
+                            offset(
+                                c.brakingDistanceDelta
+                            ),
+
+                            "First brake threshold",
+                        ],
+
+                        [
+                            "Minimum speed",
+
+                            signed(
+                                c.minimumSpeedDelta,
+                                1,
+                                "km/h",
+                            ),
+
+                            "Target minus reference",
+                        ],
+
+                        [
+                            "Throttle pickup",
+
+                            offset(
+                                c.throttleApplicationDistanceDelta
+                            ),
+
+                            "First throttle threshold",
+                        ],
+
+                        [
+                            "Last shared delta",
+
+                            signed(
+                                c.deltaTime?.at(-1),
+                                3,
+                                "s",
+                            ),
+
+                            "Target minus reference",
+                        ],
+
+                    ].map(([title, value, note]) => (
+
+                        <article
+                            className="comparison-card"
+                            key={title}
+                        >
+
+                            <span>
+                                {title}
+                            </span>
+
+                            <strong>
+                                {value}
+                            </strong>
+
+                            <small>
+                                {note}
+                            </small>
+
+                        </article>
+                    ))}
+
                 </div>
             )}
 
             {trace.isPending && (
-                <p className="muted">Loading telemetry...</p>
+                <p className="muted">
+                    Loading telemetry...
+                </p>
             )}
 
-            {trace.error && !comparison && (
+            {trace.error && (
                 <div>
-                    <p className="error" role="alert">
+
+                    <p
+                        className="error"
+                        role="alert"
+                    >
                         {trace.error.message}
                     </p>
+
                     <button
-                        type="button"
                         className="btn-inline"
                         onClick={() => trace.refetch()}
                     >
                         Try again
                     </button>
+
                 </div>
             )}
 
-            {data && data.pointCount === 0 && !comparison && (
-                <div className="empty">
-                    <p>No telemetry samples were stored for this lap.</p>
-                </div>
+            {t?.pointCount === 0 && (
+                <p className="empty">
+                    No telemetry samples for this lap.
+                </p>
             )}
 
             <div className="lap-layout">
+
                 <div className="lap-main">
-                    {(
-                        (comparison && (comparison.pointCount ?? 0) > 0) ||
-                        (data && (data.pointCount ?? 0) > 0)
-                    ) && (
+
+                    {t && (t.pointCount ?? 0) > 0 && (
+
+                        <TrackMap
+                            trace={t}
+                            lapNumber={lap?.lapNumber}
+                            onInspect={setCursor}
+                        />
+
+                    )}
+
+                    {c && (
+
+                        <CornerComparison
+                            refId={refId}
+
+                            targetId={lapId}
+
+                            selected={highlight}
+
+                            onSelect={range => {
+                                setCursor(null);
+                                setHighlight(range);
+                            }}
+                        />
+
+                    )}
+
+                    {distance.length > 0 && (
                         <>
+
                             <p className="muted hint">
-                                Drag on a chart to zoom, double-click to reset. All charts move together.
+                                Drag on a chart to zoom,
+                                double-click to reset.
+                                All charts move together.
                             </p>
+
                             <div className="charts">
-                                {panels.map((panel) => (
+
+                                {panels.map(panel => (
+
                                     <TraceChart
                                         key={panel.title}
-                                        title={panel.title}
+
+                                        {...panel}
+
                                         x={distance}
-                                        series={panel.series}
-                                        yMin={panel.yMin}
-                                        syncKey={SYNC_KEY}
-                                        highlight={highlight}
+
+                                        syncKey="lap-trace"
+
+                                        highlight={marker}
                                     />
+
                                 ))}
+
                             </div>
+
                         </>
                     )}
+
                 </div>
 
                 <aside className="lap-side">
+
                     <CoachingPanel
                         lapId={lapId}
+
                         selected={highlight}
+
                         onSelect={setHighlight}
                     />
+
                 </aside>
+
             </div>
+
         </>
     );
 }

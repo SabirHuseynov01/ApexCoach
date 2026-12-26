@@ -14,30 +14,42 @@ import java.util.UUID;
 public class TelemetryLapPortAdapter implements TelemetryLapPort {
 
     private final LapRepository lapRepository;
+
     private final TelemetryPointRepository telemetryPointRepository;
 
     @Override
     @Transactional(readOnly = true)
-    public void requireOwnedLap(UUID lapId, String email) {
-        LapEntity lap = lapRepository.findById(lapId)
-                .orElseThrow(() -> new NotFoundException("Lap not found"));
+    public UUID requireOwnedLap(UUID lapId, String email) {
 
-        if (!lap.getTelemetryFile().getUser().getEmail().equals(email)) {
+        var lap = lapRepository.findById(lapId)
+                .orElseThrow(
+                        () -> new NotFoundException("Lap not found")
+                );
+
+        var file = lap.getTelemetryFile();
+
+        if (!file.getUser().getEmail().equals(email)) {
             throw new NotFoundException("Lap not found");
         }
+
+        return file.getId();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<TelemetryPointSnapshot> getPoints(UUID lapId) {
-        return telemetryPointRepository.findByLapIdOrderBySessionTimeAsc(lapId)
+
+        return telemetryPointRepository
+                .findByLapIdOrderBySessionTimeAsc(lapId)
                 .stream()
-                .map(point -> new TelemetryPointSnapshot(
-                        point.getLapDistance(),
-                        point.getSpeed(),
-                        point.getThrottle(),
-                        point.getBrake(),
-                        point.getSteeringAngle()
+                .map(p -> new TelemetryPointSnapshot(
+                        p.getLapDistance(),
+                        p.getSpeed(),
+                        p.getThrottle(),
+                        p.getBrake(),
+                        p.getSteeringAngle(),
+                        p.getPosX(),
+                        p.getPosZ()
                 ))
                 .toList();
     }

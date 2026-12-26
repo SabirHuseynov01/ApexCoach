@@ -1,0 +1,38 @@
+.corner-compare {
+    margin: 16px 0 22px;
+}
+
+.corner-scroll {
+    overflow-x: auto;
+}
+
+.corner-compare td {
+    font: 0.9rem var(--mono);
+}
+
+.corner-compare small {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.corner-compare button {
+    width: auto;
+    padding: 6px 10px;
+    color: #83ccff;
+    background: #142b40;
+    border: 1px solid transparent;
+}
+
+.corner-compare button:is(
+    :hover,
+    :focus-visible,
+    [aria-pressed="true"]
+) {
+    border-color: #4dabf7;
+}
+
+.corner-compare .picked {
+    background: #142b4080;
+}

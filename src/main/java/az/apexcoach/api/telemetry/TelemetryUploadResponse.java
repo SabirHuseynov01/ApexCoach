@@ -1,6 +1,7 @@
 package az.apexcoach.api.telemetry;
 
 import az.apexcoach.api.simulation.SimulationType;
+import az.apexcoach.api.simulation.TelemetryQuality;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -10,5 +11,6 @@ public record TelemetryUploadResponse(
         SimulationType simulationType,
         String fileName,
         int lapCount,
-        Instant uploadedAt
+        Instant uploadedAt,
+        TelemetryQuality quality
 ) {}

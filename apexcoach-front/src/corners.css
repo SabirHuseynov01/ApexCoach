@@ -1,0 +1,53 @@
+.track .turn-label {
+    font: 700 15px var(--mono);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #10141d;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+}
+
+.turns {
+    margin-top: 18px;
+    border-top: 1px solid var(--border-strong);
+}
+
+.turns h3 {
+    margin: 16px 0 0;
+    font-size: 1rem;
+}
+
+.turns button {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(108px, 1fr)
+        );
+
+    gap: 8px;
+    margin-top: 6px;
+    text-align: left;
+
+    color: var(--text);
+    background: var(--bg);
+
+    border: 1px solid var(--border-strong);
+
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.turns button:is(
+    :hover,
+    :focus-visible,
+    [aria-current="true"]
+) {
+    border-color: #4dabf7;
+    background: #142b40;
+}
+
+.turns b {
+    color: #83ccff;
+}

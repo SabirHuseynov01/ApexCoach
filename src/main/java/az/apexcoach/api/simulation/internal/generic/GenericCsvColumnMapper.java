@@ -1,32 +1,26 @@
 package az.apexcoach.api.simulation.internal.generic;
 
-import java.util.Map;
+import java.util.Locale;
 
-public final class GenericCsvColumnMapper {
+final class GenericCsvColumnMapper {
 
-    public static final Map<String, String> DEFAULT_COLUMNS = Map.ofEntries(
-            Map.entry("time", "sessionTime"),
-            Map.entry("lap", "lapNumber"),
-            Map.entry("lapTime", "lapTime"),
-            Map.entry("distance", "lapDistance"),
-            Map.entry("speed", "speed"),
-            Map.entry("rpm", "rpm"),
-            Map.entry("gear", "gear"),
-            Map.entry("throttle", "throttle"),
-            Map.entry("brake", "brake"),
-            Map.entry("clutch", "clutch"),
-            Map.entry("steering", "steeringAngle"),
-            Map.entry("latG", "lateralG"),
-            Map.entry("longG", "longitudinalG"),
-            Map.entry("vertG", "verticalG"),
-            Map.entry("x", "posX"),
-            Map.entry("y", "posY"),
-            Map.entry("z", "posZ"),
-            Map.entry("yaw", "yaw"),
-            Map.entry("pitch", "pitch"),
-            Map.entry("roll", "roll")
-    );
-
-    private GenericCsvColumnMapper() {
+    static String map(String header) {
+        String key = header.toLowerCase(Locale.ROOT).replaceAll("[ _()\\[\\]-]", "");
+        return switch (key) {
+            case "time", "sessiontime" -> "time";
+            case "lap", "lapnumber" -> "lap";
+            case "distance", "lapdistance" -> "distance";
+            case "speedkmh", "speedkm/h", "speedkph" -> "speed";
+            case "speedm/s", "speedms" -> "speedmps";
+            case "steeringangle" -> "steering";
+            case "lateralg" -> "latg";
+            case "longitudinalg" -> "longg";
+            case "verticalg" -> "vertg";
+            case "posx", "posy", "posz" -> key.substring(3);
+            case "isvalid", "lapvalid" -> "valid";
+            default -> key.replace("%", "pct").replace("percent", "pct");
+        };
     }
+
+    private GenericCsvColumnMapper() {}
 }
