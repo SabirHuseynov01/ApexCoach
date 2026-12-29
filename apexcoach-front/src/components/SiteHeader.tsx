@@ -1,46 +1,100 @@
-import { Link, NavLink } from "react-router-dom";
+import {
+    Link,
+    useLocation,
+} from "react-router-dom";
+
 import { useAuth } from "../auth/auth-context";
+
 import ProfileMenu from "./ProfileMenu";
 
+import "../web.css";
+
+export function Brand() {
+    return (
+        <Link
+            to="/"
+            className="ac-brand"
+        >
+            <img
+                src="/apex.svg"
+                alt=""
+            />
+
+            ApexCoach
+        </Link>
+    );
+}
+
 export default function SiteHeader() {
-    const { user, loading } = useAuth();
+    const { user } = useAuth();
+
+    const home =
+        useLocation().pathname === "/";
 
     return (
-        <header className="site-header">
-            <div className="site-header-inner">
-                <div className="site-header-left">
-                    <Link to="/" className="brand">
-                        <span className="brand-dot" />
-                        ApexCoach
+        <header className="ac-bar">
+            <Brand />
+
+            <nav aria-label="Main">
+                {home ? (
+                    <a href="#how">
+                        How it works
+                    </a>
+                ) : (
+                    <Link to="/">
+                        Home
+                    </Link>
+                )}
+
+                <Link
+                    to={
+                        user
+                            ? "/sessions"
+                            : "/login"
+                    }
+                >
+                    Sessions
+                </Link>
+
+                {home ? (
+                    <a href="#telemetry">
+                        Telemetry
+                    </a>
+                ) : (
+                    <Link to="/upload">
+                        Upload CSV
+                    </Link>
+                )}
+
+                {home && (
+                    <>
+                        <span title="Coming soon">
+                            Coaches
+                        </span>
+
+                        <span title="Coming soon">
+                            Pricing
+                        </span>
+                    </>
+                )}
+            </nav>
+
+            {user ? (
+                <ProfileMenu />
+            ) : (
+                <div className="ac-links">
+                    <Link to="/login">
+                        Sign in
                     </Link>
 
-                    <nav className="site-nav" aria-label="Main">
-                        {user ? (
-                            <>
-                                <NavLink to="/sessions">Sessions</NavLink>
-                                <NavLink to="/upload">Upload</NavLink>
-                            </>
-                        ) : (
-                            <>
-                                <Link to={{ pathname: "/", hash: "#features" }}>Features</Link>
-                                <Link to={{ pathname: "/", hash: "#how-it-works" }}>How it works</Link>
-                                <Link to={{ pathname: "/", hash: "#roadmap" }}>Roadmap</Link>
-                            </>
-                        )}
-                    </nav>
+                    <Link
+                        to="/register"
+                        className="ac-cta"
+                    >
+                        Get Started
+                    </Link>
                 </div>
-
-                <div className="site-actions">
-                    {loading ? null : user ? (
-                        <ProfileMenu />
-                    ) : (
-                        <>
-                            <Link to="/login" className="btn btn-ghost">Sign in</Link>
-                            <Link to="/register" className="btn btn-primary">Sign up</Link>
-                        </>
-                    )}
-                </div>
-            </div>
+            )}
         </header>
     );
 }

@@ -1,0 +1,607 @@
+/* =========================================
+   ApexCoach
+   Phase 3.4.3
+   Authentication and onboarding
+   ========================================= */
+
+.launch,
+.entry,
+.garage,
+.driver-home {
+    background: #101416;
+
+    color: var(--ink);
+
+    font: 15px/1.6 var(--ui-font);
+}
+
+/* =========================================
+   Shared typography
+   ========================================= */
+
+:is(
+    .launch,
+    .entry,
+    .garage,
+    .driver-home
+) :is(h1, h2) {
+    font: italic 800
+    clamp(44px, 5vw, 76px)/.98
+    var(--display);
+
+    text-transform: uppercase;
+
+    margin: 14px 0;
+}
+
+:is(
+    .launch,
+    .garage,
+    .driver-home
+) p {
+    color: var(--quiet);
+
+    max-width: 54ch;
+
+    font-size: clamp(
+            16px,
+            1.4vw,
+            20px
+    );
+}
+
+/* =========================================
+   Racing illustration
+   ========================================= */
+
+.race-art {
+    display: block;
+
+    width: 100%;
+}
+
+/* =========================================
+   Shared actions
+   ========================================= */
+
+.entry-actions {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin-top: 24px;
+}
+
+/* =========================================
+   Website hero
+   ========================================= */
+
+.launch-hero {
+    text-align: center;
+
+    padding-top: clamp(
+            54px,
+            7vw,
+            120px
+    );
+
+    background:
+            radial-gradient(
+                    ellipse at top,
+                    #45251d,
+                    transparent 68%
+            );
+}
+
+.launch-hero h1 {
+    font-size: clamp(
+            60px,
+            9vw,
+            148px
+    );
+}
+
+.launch-hero em {
+    color: var(--signal);
+}
+
+.launch-hero p {
+    margin: 22px auto;
+
+    padding-inline: 18px;
+}
+
+.launch-hero .entry-actions {
+    justify-content: center;
+
+    padding-inline: 15px;
+}
+
+.launch-hero .race-art {
+    margin-top: 26px;
+}
+
+/* =========================================
+   Website feature sections
+   ========================================= */
+
+.launch-row {
+    width: min(90%, 1240px);
+
+    margin: auto;
+
+    padding:
+            clamp(46px, 7vw, 100px)
+            0;
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    align-items: center;
+
+    gap: 6vw;
+
+    border-top: 1px solid var(--stroke);
+}
+
+.launch-row figure {
+    margin: 0;
+
+    padding: 6%;
+
+    border: 1px solid var(--stroke);
+
+    font: 13px var(--mono);
+}
+
+.launch-row svg {
+    width: 100%;
+
+    display: block;
+
+    margin: 36px 0 22px;
+}
+
+.launch-row figure span:first-child {
+    color: var(--accent-text);
+
+    margin-right: 14px;
+}
+
+.launch-row figure span + span {
+    color: var(--focus);
+}
+
+.launch-row button {
+    width: auto;
+
+    background: var(--surface);
+
+    border: 1px solid var(--stroke);
+}
+
+.launch-row button[aria-pressed="true"] {
+    color: var(--accent-text);
+
+    border-color: var(--signal);
+}
+
+/* =========================================
+   Authentication layout
+   ========================================= */
+
+.entry {
+    display: grid;
+
+    grid-template-columns:
+        1.1fr 1fr;
+
+    place-items: center;
+
+    min-height: 100vh;
+
+    isolation: isolate;
+
+    position: relative;
+}
+
+/* =========================================
+   Browser authentication artwork
+   ========================================= */
+
+.entry-art {
+    position: relative;
+
+    width: 100%;
+
+    height: 100%;
+
+    background:
+            radial-gradient(
+                    ellipse at top left,
+                    #743221,
+                    transparent 72%
+            ),
+            #14191c;
+
+    overflow: hidden;
+}
+
+.entry-art strong {
+    position: absolute;
+
+    top: 13%;
+
+    left: 10%;
+
+    text-transform: uppercase;
+
+    font: italic 800
+    7vw/.92
+    var(--display);
+}
+
+.entry-art svg {
+    position: absolute;
+
+    width: 200%;
+
+    left: -50%;
+
+    bottom: 8%;
+}
+
+/* =========================================
+   Authentication form
+   ========================================= */
+
+.entry-box {
+    width: min(90%, 412px);
+
+    padding: 34px 0;
+}
+
+.entry-brand {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    font: italic 800
+    28px/1
+    var(--display);
+}
+
+.entry-brand img {
+    width: 34px;
+}
+
+.entry-box .entry-brand {
+    margin-bottom: 30px;
+}
+
+.entry-box h1 {
+    font-size: clamp(
+            40px,
+            4vw,
+            54px
+    );
+
+    margin-bottom: 22px;
+}
+
+.entry-box input {
+    min-height: 44px;
+
+    background: #0c0f11;
+
+    font-size: 16px;
+}
+
+.entry-box small {
+    color: var(--quiet);
+
+    display: block;
+
+    margin: 10px 0;
+}
+
+.entry-box .error {
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   Password visibility
+   ========================================= */
+
+.entry-pass {
+    position: relative;
+}
+
+.entry-pass input {
+    padding-right: 78px;
+}
+
+.entry-pass button {
+    position: absolute;
+
+    width: auto;
+
+    right: 4px;
+
+    bottom: 4px;
+
+    color: var(--focus);
+
+    background: transparent;
+}
+
+#root .entry-box .ui-btn {
+    width: 100%;
+
+    margin-top: 6px;
+}
+
+/* =========================================
+   Social authentication
+   ========================================= */
+
+.providers {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 6px;
+
+    margin-bottom: 18px;
+}
+
+.providers button:disabled {
+    padding: 10px 3px;
+
+    background: #22292d;
+
+    color: var(--quiet);
+
+    opacity: 1;
+
+    font-size: 12px;
+}
+
+/* =========================================
+   Desktop authentication
+   ========================================= */
+
+.console-entry {
+    grid-template-columns: 1fr;
+
+    padding: 18px 0;
+}
+
+.console-entry .entry-art {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: -1;
+}
+
+.console-entry .entry-art svg {
+    width: 150%;
+
+    left: -25%;
+
+    bottom: 16%;
+
+    opacity: .52;
+}
+
+.console-entry .entry-box {
+    width: min(92%, 460px);
+
+    background: #14191c;
+
+    padding: 28px;
+
+    border: 1px solid var(--stroke);
+
+    border-top: 3px solid var(--signal);
+}
+
+/* =========================================
+   Simulator selection
+   ========================================= */
+
+.garage,
+.driver-home {
+    padding:
+            clamp(22px, 4vw, 76px)
+            6vw;
+}
+
+.garage header {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 5vh;
+}
+
+.garage fieldset {
+    min-width: 0;
+
+    margin: 26px 0;
+
+    padding: 0;
+
+    border: 0;
+
+    display: grid;
+
+    gap: 14px;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+}
+
+.garage legend {
+    padding: 0 0 10px;
+
+    color: var(--quiet);
+}
+
+/* =========================================
+   Game cards
+   ========================================= */
+
+.garage label {
+    position: relative;
+
+    margin: 0;
+
+    padding: 16px;
+
+    cursor: pointer;
+
+    border: 1px solid var(--stroke);
+
+    border-top-width: 4px;
+
+    background:
+            repeating-linear-gradient(
+                    115deg,
+                    transparent 0 15px,
+                    #ffffff05 15px 26px
+            ),
+            #192024;
+}
+
+.garage input {
+    position: absolute;
+
+    right: 10px;
+
+    top: 10px;
+
+    width: 17px;
+
+    height: 17px;
+
+    accent-color: var(--signal);
+}
+
+.garage label:has(:checked) {
+    outline: 2px solid var(--signal);
+
+    background: #34241e;
+}
+
+.garage label:hover {
+    border-bottom-color: var(--ink);
+}
+
+.garage small {
+    display: block;
+
+    padding-right: 18px;
+
+    font: 12px var(--mono);
+}
+
+.garage strong {
+    overflow-wrap: anywhere;
+
+    display: block;
+
+    margin-top: 24px;
+
+    font: italic 800
+    25px/1
+    var(--display);
+}
+
+/* =========================================
+   Desktop simulator switcher
+   ========================================= */
+
+.switch-game {
+    display: block;
+
+    margin: 28px 6px;
+
+    color: var(--accent-text);
+
+    font-size: 12px;
+}
+
+.switch-game strong {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: var(--ink);
+
+    font-size: 15px;
+}
+
+.pit-rail {
+    overflow-y: auto;
+}
+
+/* =========================================
+   Driver overview
+   ========================================= */
+
+.driver-home {
+    min-height: 100vh;
+
+    padding-top: 12vh;
+}
+
+.driver-home svg {
+    margin-top: 8vh;
+}
+
+/* =========================================
+   Responsive layout
+   ========================================= */
+
+@media (max-width: 1000px) {
+    .garage fieldset {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .launch-row,
+    .web-entry {
+        grid-template-columns: 1fr;
+    }
+
+    .web-entry .entry-art {
+        display: none;
+    }
+
+    .launch-row .entry-actions {
+        gap: 8px;
+    }
+
+    .providers {
+        grid-template-columns:
+            1fr 1fr;
+    }
+
+    .ax-top nav {
+        flex-wrap: wrap;
+    }
+}

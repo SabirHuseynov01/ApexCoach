@@ -1,0 +1,360 @@
+/* =========================================
+   ApexCoach Desktop
+   ========================================= */
+
+.pit {
+    display: grid;
+
+    grid-template-columns:
+        204px minmax(0, 1fr);
+
+    min-height: 100vh;
+
+    background: #101315;
+}
+
+/* Sidebar */
+
+.pit-rail {
+    position: sticky;
+
+    top: 0;
+
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #161a1d;
+
+    border-right: 1px solid var(--rule);
+
+    padding: 26px 14px;
+}
+
+.pit-rail .ax-brand {
+    font-size: 19px;
+
+    margin-left: 6px;
+}
+
+.pit-rail .ax-label {
+    margin: 54px 12px 12px;
+
+    font-size: 10px;
+}
+
+.pit-rail nav a,
+.pit-user a,
+.pit-user button,
+.pit-health button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    border-radius: 5px;
+
+    color: var(--sub);
+    background: transparent;
+
+    text-decoration: none;
+
+    font: 600 14px "Segoe UI", sans-serif;
+}
+
+.pit-rail nav a:hover,
+.pit-user button:hover,
+.pit-row:hover {
+    background: #23292d;
+}
+
+.pit-rail nav a.active {
+    background: #30231f;
+
+    color: #ff865f;
+
+    box-shadow:
+            inset 3px 0 var(--hot);
+}
+
+/* User profile */
+
+.pit-user {
+    margin-top: auto;
+
+    border-top: 1px solid var(--rule);
+
+    padding-top: 18px;
+}
+
+.pit-user strong {
+    display: block;
+
+    margin-left: 12px;
+
+    overflow-wrap: anywhere;
+}
+
+/* Content */
+
+.pit-content {
+    min-width: 0;
+}
+
+.pit-home {
+    max-width: 1440px;
+
+    margin: auto;
+
+    padding: 0 3vw 38px;
+}
+
+/* Diagnostics */
+
+.pit-health {
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    min-height: 52px;
+
+    border-bottom: 1px solid var(--rule);
+
+    font: 12px var(--mono);
+
+    color: var(--sub);
+}
+
+.pit-health span::before {
+    content: "● ";
+
+    color: #ffad63;
+}
+
+.pit-health span[data-ok="true"]::before {
+    color: #51cf8a;
+}
+
+.pit-health button {
+    margin-left: auto;
+
+    width: auto;
+
+    white-space: nowrap;
+
+    font-size: 12px;
+}
+
+.pit-health button:hover {
+    color: white;
+}
+
+/* Session heading */
+
+.pit-heading {
+    margin-block: 26px;
+}
+
+.pit-heading h1 {
+    margin: 5px 0 0;
+
+    font-size: clamp(22px, 2.4vw, 38px);
+
+    overflow-wrap: anywhere;
+}
+
+.pit-heading a {
+    flex: none;
+}
+
+/* Dashboard grid */
+
+.pit-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(230px, .75fr)
+        minmax(0, 1.5fr);
+
+    gap: 3vw;
+
+    align-items: start;
+
+    margin-bottom: 26px;
+}
+
+/* Lap timing */
+
+.pit-timing {
+    padding-top: 20px;
+}
+
+.pit-timing h2 {
+    font: 700 clamp(32px, 4.1vw, 64px)/1.2
+    var(--mono);
+
+    letter-spacing: -.08em;
+
+    margin: 8px 0 20px;
+}
+
+.pit-timing h3 {
+    margin-top: 36px;
+}
+
+.pit-lap {
+    display: flex;
+    justify-content: space-between;
+
+    padding: 13px 0;
+
+    border-top: 1px solid var(--rule);
+}
+
+.pit-lap strong {
+    color: #ff916d;
+
+    font-family: var(--mono);
+}
+
+.pit-timing > a:last-child {
+    display: inline-block;
+
+    margin-top: 16px;
+
+    color: var(--sub);
+}
+
+/* Track map legend */
+
+.pit-key {
+    font: 11px var(--mono);
+
+    color: var(--sub);
+}
+
+.pit-key span:first-child {
+    color: #51cf8a;
+}
+
+.pit-key span:nth-child(2) {
+    color: #ffd166;
+}
+
+.pit-key span:last-child {
+    color: #ff727b;
+}
+
+.pit-map .ax-map {
+    max-height: 30vh;
+}
+
+.pit-map .ax-scope {
+    margin-bottom: 0;
+}
+
+.pit-map .ax-plot {
+    height: 64px;
+}
+
+/* Recent sessions */
+
+.pit-row {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        200px
+        80px
+        92px;
+
+    gap: 12px;
+
+    padding: 14px;
+
+    border-radius: 0;
+
+    background: transparent;
+
+    border-top: 1px solid var(--rule);
+
+    text-align: left;
+
+    font: 14px "Segoe UI", sans-serif;
+
+    color: var(--sub);
+}
+
+.pit-row strong {
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    color: var(--paper);
+}
+
+.pit-row b {
+    font-family: var(--mono);
+
+    text-align: right;
+}
+
+.pit-row[aria-pressed="true"] {
+    box-shadow:
+            inset 3px 0 var(--hot);
+
+    background: #21272a;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .pit {
+        grid-template-columns:
+            172px minmax(0, 1fr);
+    }
+
+    .pit-rail .ax-brand {
+        font-size: 16px;
+    }
+
+    .pit-map {
+        padding: 12px;
+    }
+
+    .pit-map .ax-pair {
+        flex-wrap: wrap;
+
+        gap: 6px;
+    }
+
+    .pit-row {
+        grid-template-columns:
+            minmax(0, 1fr)
+            170px
+            60px
+            85px;
+
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 860px) {
+    .pit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pit-row {
+        grid-template-columns: 1fr auto;
+    }
+
+    .pit-heading,
+    .pit-health {
+        flex-wrap: wrap;
+    }
+}

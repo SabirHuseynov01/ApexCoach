@@ -1,0 +1,170 @@
+/* =========================================
+   ApexCoach Session Library
+   ========================================= */
+
+.library-tools {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        165px;
+
+    gap: 10px;
+}
+
+/* Search and sorting */
+
+.library-tools :is(input, select) {
+    min-width: 0;
+
+    margin: 0;
+
+    min-height: 44px;
+
+    padding: 10px 14px;
+
+    background: var(--surface);
+
+    border: 1px solid var(--stroke);
+
+    border-radius: 5px;
+
+    font-size: 14px;
+}
+
+.library-tools input::placeholder {
+    color: var(--quiet);
+}
+
+/* Result counter */
+
+.library-count {
+    margin: 20px 0 10px;
+
+    color: var(--quiet);
+
+    font: 13px var(--mono);
+}
+
+/* Session list */
+
+.library-list {
+    list-style: none;
+
+    padding: 0;
+
+    margin: 0;
+}
+
+.library-list li {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        165px
+        62px
+        108px;
+
+    align-items: center;
+
+    gap: 16px;
+
+    padding: 20px 16px;
+
+    border-top: 1px solid var(--stroke);
+}
+
+.library-list li:last-child {
+    border-bottom: 1px solid var(--stroke);
+}
+
+.library-list li:has(a):hover,
+.library-list li:focus-within {
+    background: var(--surface);
+
+    box-shadow:
+            inset 3px 0 var(--signal);
+}
+
+/* File information */
+
+.library-file {
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.library-file a {
+    color: var(--ink);
+
+    font-weight: 650;
+}
+
+.library-file a::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+}
+
+.library-list small {
+    display: block;
+
+    color: var(--quiet);
+
+    font: 12px/1.6 var(--ui-font);
+}
+
+.library-file small {
+    margin-top: 5px;
+}
+
+/* Simulator source */
+
+.library-source {
+    color: var(--quiet);
+
+    font: 12px/1.5 var(--mono);
+
+    overflow-wrap: anywhere;
+}
+
+/* Lap statistics */
+
+.library-num {
+    text-align: right;
+
+    font: 600 16px/1.5 var(--mono);
+}
+
+.library-num:last-child {
+    color: #85e8b8;
+}
+
+/* Responsive layout */
+
+@media (max-width: 720px) {
+    .library-tools {
+        grid-template-columns: 1fr;
+    }
+
+    .library-list li {
+        grid-template-columns:
+            1fr auto;
+
+        gap: 12px;
+    }
+
+    .library-num:nth-child(3) {
+        text-align: left;
+    }
+
+    .library-source {
+        max-width: 110px;
+
+        text-align: right;
+    }
+}

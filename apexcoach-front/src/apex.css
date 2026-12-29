@@ -1,0 +1,404 @@
+/* =========================================
+   ApexCoach — Shared visual identity
+   ========================================= */
+
+.ax-width {
+    width: min(90%, 1440px);
+    margin-inline: auto;
+}
+
+.ax-top,
+.ax-web,
+.pit {
+    --hot: #ff582f;
+    --paper: #f3f1e9;
+    --rule: #323638;
+    --sub: #afb6bb;
+
+    color: var(--paper);
+    background: #101214;
+
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* Website navigation */
+
+.ax-top {
+    position: relative;
+    z-index: 5;
+
+    border-bottom: 1px solid var(--rule);
+}
+
+.ax-top > div,
+.ax-top nav,
+.ax-actions,
+.ax-pair,
+.ax-readout,
+.ax-axis {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.ax-top > div {
+    min-height: 74px;
+    gap: 6vw;
+}
+
+.ax-top nav {
+    margin-right: auto;
+    gap: 28px;
+}
+
+.ax-top a,
+.ax-web a,
+.pit-home a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.ax-top nav a {
+    color: var(--sub);
+    font-size: 14px;
+}
+
+.ax-top nav a.active {
+    color: var(--paper);
+}
+
+.ax-top nav a.active::before {
+    content: "/ ";
+    color: var(--hot);
+}
+
+/* Brand */
+
+a.ax-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    font: italic 900 21px/1 "Arial Black", sans-serif;
+
+    letter-spacing: -1.3px;
+
+    color: var(--paper);
+
+    text-decoration: none;
+}
+
+.ax-brand img {
+    width: 35px;
+}
+
+.ax-top .avatar {
+    background: var(--hot);
+    color: #111;
+}
+
+/* Typography */
+
+.ax-label,
+.ax-axis,
+.ax-readout,
+.ax-legend {
+    font: 600 12px/1.45 var(--mono);
+    letter-spacing: .06em;
+}
+
+.ax-label,
+.ax-axis {
+    text-transform: uppercase;
+}
+
+.ax-label {
+    color: var(--sub);
+}
+
+.ax-label::before {
+    content: "/// ";
+    color: var(--hot);
+}
+
+/* Landing page */
+
+.ax-hero {
+    display: grid;
+
+    grid-template-columns: 1fr 1.08fr;
+
+    align-items: center;
+    gap: 5%;
+
+    padding-block: clamp(44px, 6vw, 106px);
+}
+
+.ax-hero h1 {
+    font: 400 clamp(54px, 7.8vw, 126px)/.96
+    Impact, "Arial Narrow", sans-serif;
+
+    letter-spacing: -.035em;
+
+    text-transform: uppercase;
+
+    transform: skewX(-6deg);
+
+    margin: 30px 0 22px 5px;
+}
+
+.ax-hero em {
+    color: var(--hot);
+    font-style: normal;
+}
+
+.ax-web p {
+    max-width: 46ch;
+
+    color: var(--sub);
+
+    font-size: 18px;
+    line-height: 1.65;
+}
+
+.ax-actions {
+    flex-wrap: wrap;
+    margin-top: 32px;
+}
+
+/* Buttons */
+
+.ax-action,
+.ax-web a.ax-action,
+.pit a.ax-action {
+    display: inline-block;
+
+    width: auto;
+
+    background: var(--hot);
+    color: #110e0c;
+
+    font: 700 15px "Segoe UI", sans-serif;
+
+    padding: 13px 21px;
+
+    border-radius: 4px;
+
+    text-decoration: none;
+}
+
+.ax-action:hover,
+.ax-web a.ax-action:hover,
+.pit a.ax-action:hover {
+    background: #ff8560;
+}
+
+/* Telemetry display */
+
+.ax-pair,
+.ax-readout,
+.ax-axis {
+    justify-content: space-between;
+}
+
+.ax-demo,
+.pit-map {
+    min-width: 0;
+
+    padding: 20px;
+
+    border: 1px solid var(--rule);
+
+    background: #15191c;
+
+    border-radius: 8px;
+}
+
+.ax-demo {
+    box-shadow: 0 28px 64px #0005;
+}
+
+.ax-pair > b {
+    font-size: 18px;
+}
+
+.ax-legend {
+    color: #ff8665;
+
+    border-top: 1px solid var(--rule);
+
+    padding-top: 14px;
+}
+
+.ax-legend span + span {
+    color: #7ed9ff;
+}
+
+.ax-scope {
+    margin-block: 14px;
+}
+
+/* Engineering grid */
+
+.ax-map,
+.ax-plot {
+    background-color: #101315;
+
+    background-image:
+            linear-gradient(
+                    #ffffff09 1px,
+                    transparent 1px
+            ),
+            linear-gradient(
+                    90deg,
+                    #ffffff09 1px,
+                    transparent 1px
+            );
+
+    background-size: 32px 32px;
+}
+
+.ax-map {
+    display: block;
+
+    width: 100%;
+
+    max-height: 40vh;
+}
+
+.ax-readout {
+    padding: 12px 0;
+
+    color: var(--sub);
+
+    gap: 4px;
+}
+
+.ax-readout strong {
+    color: var(--paper);
+    font-size: 16px;
+}
+
+/* Interactive chart */
+
+.ax-plot {
+    position: relative;
+
+    height: 88px;
+}
+
+.ax-plot svg,
+.ax-plot input {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0;
+    margin: 0;
+}
+
+.ax-plot svg {
+    fill: none;
+
+    stroke-width: 2;
+
+    overflow: visible;
+}
+
+.ax-plot input {
+    opacity: 0;
+
+    cursor: ew-resize;
+}
+
+.ax-plot:focus-within {
+    outline: 2px solid #7ed9ff;
+}
+
+.ax-axis {
+    color: var(--sub);
+
+    font-size: 10px;
+
+    margin-top: 6px;
+}
+
+/* Analysis story */
+
+.ax-story {
+    border-top: 1px solid var(--rule);
+
+    padding-block: 44px 68px;
+}
+
+.ax-story h2 {
+    font-size: clamp(26px, 3.4vw, 54px);
+
+    letter-spacing: -.04em;
+
+    margin: 12px 0;
+}
+
+.ax-story p {
+    max-width: 68ch;
+}
+
+.ax-story a {
+    color: #ff8968;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .ax-hero {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .ax-hero h1 {
+        font-size: clamp(54px, 14vw, 100px);
+    }
+
+    .ax-top > div {
+        gap: 14px;
+        justify-content: space-between;
+    }
+
+    .ax-top nav {
+        margin: 0;
+        gap: 14px;
+    }
+}
+
+@media (max-width: 600px) {
+    .ax-top > div {
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .ax-top nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .ax-demo {
+        padding: 12px;
+    }
+
+    .ax-pair,
+    .ax-axis {
+        gap: 6px;
+    }
+
+    .ax-legend,
+    .ax-readout {
+        font-size: 10px;
+    }
+
+    .ax-readout strong {
+        font-size: 13px;
+    }
+}

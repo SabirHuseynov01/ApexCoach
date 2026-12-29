@@ -1,25 +1,34 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
+
 import react from "@vitejs/plugin-react";
-import { defineConfig, normalizePath } from "vite";
+
+import {
+  defineConfig,
+  normalizePath,
+} from "vite";
 
 const root = import.meta.dirname;
+
 const name = "sample-telemetry.csv";
 
 const samples = [
   resolve(root, "../samples"),
   resolve(root, "samples"),
-  resolve(homedir(), "IdeaProjects/ApexCoach/samples"),
+  resolve(
+      homedir(),
+      "IdeaProjects/ApexCoach/samples",
+  ),
 ];
 
 const folder = samples.find(dir =>
-    existsSync(resolve(dir, name))
+    existsSync(resolve(dir, name)),
 );
 
 if (!folder) {
   throw new Error(
-      "Place sample-telemetry.csv in apexcoach-front/samples/"
+      "Place sample-telemetry.csv in apexcoach-front/samples/",
   );
 }
 
@@ -37,6 +46,16 @@ export default defineConfig({
   },
 
   server: {
+    port: 5173,
+
+    strictPort: true,
+
+    watch: {
+      ignored: [
+        "**/src-tauri/**",
+      ],
+    },
+
     fs: {
       allow: [
         root,
