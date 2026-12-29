@@ -1,0 +1,141 @@
+/* ApexCoach web · responsive layout */
+.ac-toggle, .ac-menu-start { display: none; }
+
+#root :is(.ac-site-bar, .ac-hero) .ac-cta {
+    color: #15100d;
+    font-weight: 700;
+}
+
+.ac-site-bar .menu-header { overflow-wrap: anywhere; }
+
+@media (max-width: 980px) {
+    .ac-site-bar {
+        flex-wrap: nowrap;
+        padding-block: 9px;
+    }
+
+    .ac-site-bar .ac-brand { margin-right: auto; }
+    .ac-navigation { order: 2; }
+    .ac-site-bar .profile { position: static; }
+    .ac-site-bar .menu {
+        top: 100%;
+        right: 4vw;
+        max-width: 92vw;
+    }
+
+    .ac-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: transparent;
+        border: 1px solid var(--line);
+    }
+
+    .ac-toggle[aria-expanded="true"] { color: var(--orange); }
+
+    .ac-navigation nav {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        max-height: calc(100dvh - 76px);
+        overflow-y: auto;
+        padding: 8px 5vw 16px;
+        background: #111113;
+        border-block: 1px solid var(--line);
+        box-shadow: 0 14px 24px #0005;
+        gap: 0;
+        font-size: 16px;
+        color: white;
+    }
+
+    .ac-navigation nav[data-open="true"] { display: grid; }
+    .ac-navigation nav > * { padding: 12px 0; }
+    .ac-navigation nav span::after {
+        content: "Coming soon";
+        float: right;
+        font-size: 13px;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 980px) {
+    .ac-access { grid-template-columns: max(450px, 50%) 1fr; }
+    .ac-access section { width: 92%; }
+    .ac-access .ac-social { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ac-social button:disabled { font-size: 12px; gap: 6px; }
+    .ac-hero img { object-position: 57% center; }
+}
+
+@media (min-width: 761px) and (max-width: 980px) and (orientation: portrait) {
+    .ac-access aside img { object-position: 62% center; }
+}
+
+/* Keep the primary action in view on shorter screens. */
+@media (max-height: 810px), (max-width: 760px) {
+    .ac-access section { padding-block: 18px; }
+    .ac-access nav a { padding-block: 10px; }
+    .ac-access h1 { margin-top: 16px; font-size: 34px; }
+    .ac-access h1 + p { margin: 5px 0 14px; }
+    .ac-field { margin: 4px 0 10px; }
+    #root .ac-field input { padding-block: 10px; }
+    .ac-access .ac-remember { margin-bottom: 12px; }
+    .ac-divider { margin: 14px 0; }
+    .ac-access footer { margin-top: 14px; }
+}
+
+@media (max-width: 760px) {
+    .ac-account-bar { flex-wrap: nowrap; }
+    .ac-account-bar > a:last-child { text-align: right; }
+    .ac-site-bar .ac-links > a:first-child {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .ac-hero {
+        --photo: min(94vw, 480px);
+        min-height: 0;
+        padding: calc(var(--photo) * .83) 5vw 42px;
+        background: #0b0c0e;
+    }
+
+    .ac-hero img, .ac-hero::before { height: var(--photo); }
+    .ac-hero img { object-position: 73% center; }
+    .ac-hero::before {
+        background: linear-gradient(transparent 61%, #0b0c0e 100%);
+    }
+
+    .ac-hero h1 { font-size: clamp(46px, 12.5vw, 72px); }
+    .ac-hero p { margin: 16px 0 22px; max-width: 40ch; text-wrap: balance; }
+    .ac-row { width: 90%; gap: 24px; padding: 40px 0; }
+    .ac-row > * { min-width: 0; }
+    .ac-row ol { margin: 0; padding-left: 22px; }
+    .ac-row figure { padding: 16px; }
+}
+
+@media (max-width: 500px) {
+    #root .ac-site-bar .ac-links .ac-cta { display: none; }
+    .ac-site-bar .ac-menu-start { display: block; color: #ff8052; }
+    .ac-account-bar > a:last-child { font-size: 12px; }
+    .ac-hero .ac-links { gap: 8px; }
+    #root .ac-hero :is(.ac-cta, .ac-ghost) { padding-inline: 10px; }
+}
+
+@media (max-width: 500px) and (max-height: 810px) {
+    .ac-access section { padding-block: 12px; }
+}
+
+@media (min-width: 761px) and (max-height: 700px) {
+    .ac-account-bar { min-height: 60px; padding-block: 8px; }
+    .ac-access { min-height: calc(100svh - 60px); }
+    .ac-access section { padding-block: 12px; }
+    .ac-access h1 { margin-top: 10px; }
+    .ac-access footer { margin-top: 10px; }
+}
+
+@media (max-width: 359px) {
+    .ac-hero .ac-links { display: grid; }
+    .ac-account-bar .ac-brand { font-size: 16px; }
+}
